@@ -1,0 +1,113 @@
+model QueueEntry {
+  id          String    @id @default(cuid())
+  direction   Direction
+  arrivalTime DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+
+  vehicleId   String
+  junctionId  String
+
+  vehicle     Vehicle   @relation(fields: [vehicleId], references: [id])
+  junction    Junction  @relation(fields: [junctionId], references: [id])
+
+  @@unique([vehicleId, junctionId])
+  @@index([junctionId, direction, arrivalTime])
+}
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum VehicleType {
+  EMERGENCY
+  TRUCK
+  FORKLIFT
+  EMPLOYEE_VEHICLE
+}
+
+enum Direction {
+  NORTH
+  SOUTH
+  EAST
+  WEST
+}
+
+enum EventType {
+  VEHICLE_ARRIVED
+  VEHICLE_CLEARED
+}
+
+enum JunctionMode {
+  AUTOMATIC
+  MANUAL
+  DEGRADED
+  FAIL_SAFE
+}
+
+enum SignalColor {
+  RED
+  YELLOW
+  GREEN
+}
+
+model Junction {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  location    String?
+  mode        JunctionMode @default(AUTOMATIC)
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  telemetryEvents TelemetryEvent[]
+  signalHistory   SignalHistory[]
+  queueEntries    QueueEntry[]
+}
+
+model Vehicle {
+  id          String      @id @default(cuid())
+  vehicleCode String      @unique
+  type        VehicleType
+  createdAt   DateTime    @default(now())
+
+  telemetryEvents TelemetryEvent[]
+  
+queueEntries    QueueEntry[]
+}
+
+model TelemetryEvent {
+  id         String     @id @default(cuid())
+  eventId    String     @unique
+  sequenceNo Int
+  eventType  EventType
+  direction  Direction
+  timestamp  DateTime
+  createdAt  DateTime   @default(now())
+
+  vehicleId  String
+  junctionId String
+
+  vehicle    Vehicle  @relation(fields: [vehicleId], references: [id])
+  junction   Junction @relation(fields: [junctionId], references: [id])
+
+  @@unique([vehicleId, sequenceNo])
+  @@index([junctionId, direction, timestamp])
+}
+
+model SignalHistory {
+  id              String      @id @default(cuid())
+  direction       Direction
+  desiredColor    SignalColor
+  actualColor     SignalColor
+  reason          String?
+  createdAt       DateTime    @default(now())
+
+  junctionId      String
+  junction        Junction    @relation(fields: [junctionId], references: [id])
+
+  @@index([junctionId, createdAt])
+}
