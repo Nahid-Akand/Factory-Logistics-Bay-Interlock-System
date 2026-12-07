@@ -1,0 +1,184 @@
+{
+  "info": {
+    "_postman_id": "8b8a3d6e-2b4e-4e61-9f7a-2d6e8f4a1c20",
+    "name": "Factory Logistics & Bay Interlock Management API",
+    "description": "API collection for the deployed Factory Logistics & Bay Interlock Management System. Set the collection variable junctionId after creating a junction.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Junctions",
+      "item": [
+        {
+          "name": "Get all junctions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/junctions"
+          }
+        },
+        {
+          "name": "Create junction",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.data && body.data.id) pm.collectionVariables.set('junctionId', body.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Junction A\",\n  \"location\": \"Factory North Corridor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/junctions"
+          }
+        },
+        {
+          "name": "Get junction by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/junctions/{{junctionId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Telemetry",
+      "item": [
+        {
+          "name": "Submit vehicle arrival",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_id\": \"EVENT-001\",\n  \"vehicle_id\": \"TRUCK-001\",\n  \"vehicle_type\": \"TRUCK\",\n  \"event_type\": \"VEHICLE_ARRIVED\",\n  \"direction\": \"EAST\",\n  \"sequence_no\": 1,\n  \"timestamp\": \"2026-12-07T04:00:00.000Z\",\n  \"junction_id\": \"{{junctionId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/telemetry/events"
+          }
+        },
+        {
+          "name": "Submit vehicle cleared",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_id\": \"EVENT-002\",\n  \"vehicle_id\": \"TRUCK-001\",\n  \"vehicle_type\": \"TRUCK\",\n  \"event_type\": \"VEHICLE_CLEARED\",\n  \"direction\": \"EAST\",\n  \"sequence_no\": 2,\n  \"timestamp\": \"2026-12-07T04:05:00.000Z\",\n  \"junction_id\": \"{{junctionId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/telemetry/events"
+          }
+        },
+        {
+          "name": "Get vehicle queue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/telemetry/queue/{{junctionId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Controller",
+      "item": [
+        {
+          "name": "Advance signal phase",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/controller/junctions/{{junctionId}}/advance"
+          }
+        },
+        {
+          "name": "Get controller state",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/controller/junctions/{{junctionId}}/state"
+          }
+        },
+        {
+          "name": "Get controller tracking",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/controller/junctions/{{junctionId}}/tracking"
+          }
+        },
+        {
+          "name": "Test controller mismatch",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/controller/mismatch"
+          }
+        }
+      ]
+    },
+    {
+      "name": "History",
+      "item": [
+        {
+          "name": "Get latest history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/history?limit=10"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://factory-logistics-backend.onrender.com"
+    },
+    {
+      "key": "junctionId",
+      "value": "cmxc8zg110000fi25w667n43e"
+    }
+  ]
+}
